@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trivia Game</title>
+  <style>
+    :root {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color-scheme: light;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #0f172a;
+    }
+
+    .card {
+      width: min(640px, 92vw);
+      background: #f8fafc;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .score {
+      font-weight: 700;
+      background: #dbeafe;
+      color: #1e3a8a;
+      padding: 8px 12px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: #0f172a;
+    }
+
+    .question {
+      font-size: 1.2rem;
+      margin: 8px 0 20px;
+      line-height: 1.4;
+      min-height: 64px;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: white;
+      color: #0f172a;
+      border-radius: 10px;
+      font-size: 1rem;
+      padding: 12px;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #93c5fd;
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.14);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+
+    .correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+    }
+
+    .wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+    }
+
+    .footer {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status {
+      font-weight: 600;
+      min-height: 24px;
+      color: #334155;
+    }
+
+    .next {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+      text-align: center;
+      min-width: 130px;
+    }
+
+    .next[hidden] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="header">
+      <h1>🎯 Trivia Game</h1>
+      <span class="score" id="score">Score: 0</span>
+    </div>
+
+    <p class="question" id="question"></p>
+
+    <div class="options" id="options"></div>
+
+    <div class="footer">
+      <p class="status" id="status"></p>
+      <button class="next" id="next" hidden>Volgende vraag</button>
+    </div>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        question: "Wat is de hoofdstad van Portugal?",
+        options: ["Lissabon", "Porto", "Madrid", "Valencia"],
+        answer: "Lissabon",
+      },
+      {
+        question: "Welke planeet staat bekend als de rode planeet?",
+        options: ["Venus", "Mars", "Jupiter", "Saturnus"],
+        answer: "Mars",
+      },
+      {
+        question: "Hoeveel minuten zitten er in 2,5 uur?",
+        options: ["120", "150", "180", "210"],
+        answer: "150",
+      },
+      {
+        question: "Wie schreef 'Harry Potter'?",
+        options: ["J.R.R. Tolkien", "J.K. Rowling", "Suzanne Collins", "Roald Dahl"],
+        answer: "J.K. Rowling",
+      },
+      {
+        question: "Welk element heeft het symbool O?",
+        options: ["Goud", "Osmium", "Zuurstof", "Zink"],
+        answer: "Zuurstof",
+      },
+    ];
+
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const scoreEl = document.getElementById('score');
+    const statusEl = document.getElementById('status');
+    const nextButton = document.getElementById('next');
+
+    let index = 0;
+    let score = 0;
+
+    function shuffleQuestions() {
+      questions.sort(() => Math.random() - 0.5);
+    }
+
+    function renderQuestion() {
+      statusEl.textContent = "";
+      nextButton.hidden = true;
+      optionsEl.innerHTML = "";
+
+      const current = questions[index];
+      questionEl.textContent = `${index + 1}/${questions.length}: ${current.question}`;
+
+      current.options.forEach((option) => {
+        const btn = document.createElement('button');
+        btn.textContent = option;
+        btn.addEventListener('click', () => checkAnswer(btn, option));
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(button, selectedOption) {
+      const current = questions[index];
+      const buttons = optionsEl.querySelectorAll('button');
+
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        if (btn.textContent === current.answer) {
+          btn.classList.add('correct');
+        }
+      });
+
+      if (selectedOption === current.answer) {
+        score += 1;
+        scoreEl.textContent = `Score: ${score}`;
+        statusEl.textContent = "✅ Correct!";
+      } else {
+        button.classList.add('wrong');
+        statusEl.textContent = `❌ Helaas, het juiste antwoord is: ${current.answer}`;
+      }
+
+      nextButton.hidden = false;
+      nextButton.textContent = index === questions.length - 1 ? "Resultaat tonen" : "Volgende vraag";
+    }
+
+    function nextStep() {
+      index += 1;
+      if (index < questions.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      optionsEl.innerHTML = "";
+      questionEl.textContent = `Spel klaar! Je hebt ${score} van de ${questions.length} vragen goed.`;
+      const restart = document.createElement('button');
+      restart.className = 'next';
+      restart.textContent = 'Opnieuw spelen';
+      restart.addEventListener('click', () => {
+        score = 0;
+        index = 0;
+        scoreEl.textContent = 'Score: 0';
+        shuffleQuestions();
+        renderQuestion();
+      });
+      optionsEl.appendChild(restart);
+      nextButton.hidden = true;
+      statusEl.textContent = score >= 4 ? '🔥 Topscore!' : 'Goed gespeeld!';
+    }
+
+    nextButton.addEventListener('click', nextStep);
+
+    shuffleQuestions();
+    renderQuestion();
+  </script>
+</body>
+</html>
